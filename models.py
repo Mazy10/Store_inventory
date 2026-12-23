@@ -1,4 +1,9 @@
-from sqlalchemy import create_engine, Column, Integer, String, ForeignKey
+import csv
+from datetime import date
+from decimal import Decimal
+
+
+from sqlalchemy import create_engine, Column, Integer, String, ForeignKey, Date
 
 from sqlalchemy.orm import declarative_base
 from sqlalchemy.orm import sessionmaker, relationship
@@ -26,7 +31,7 @@ class Product(Base):
     product_name = Column(String)
     product_quantity = Column(Integer)
     product_price = Column(Integer)
-    date_updated = Column(String)
+    date_updated = Column(Date)
     brand_id = Column(Integer, ForeignKey("brands.brand_id"))
 
     brand = relationship("Brand", backref="products")
@@ -43,3 +48,30 @@ class Product(Base):
 
 if __name__ == "__main__":
     Base.metadata.create_all(engine)
+
+    brands = {
+        brand.brand_name: brand.brand_id
+        for brand in session.query(Brand)
+    }
+
+    new_products = []
+
+    with open("inventory.csv", newline="") as csvfile:
+        reader = csv.DictReader(csvfile, delimiter=",")
+
+        for row in reader:
+            product = Product(
+                product_name=row["product_name"].strip(),
+                product_quantity=int(row["product_quantity"]),
+                product_price=int(Decimal(row["product_price"].replace("$", "")) * 100),
+                date_updated=date.strptime(row["date_updated"], "%m/%d/%Y"),
+                brand_id=brands[row["brand_name"].strip()]
+            )
+
+            new_products.append(product)
+
+    session.add_all(new_products)
+    session.commit()
+    for product in session.query(Product).all():
+        print(product)
+
