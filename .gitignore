@@ -3,3 +3,4 @@ ignore_me.html
 node_modules/
 env/
 __pycache__/
+inventory.db
