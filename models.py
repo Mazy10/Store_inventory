@@ -70,8 +70,10 @@ if __name__ == "__main__":
 
             new_products.append(product)
 
-    session.add_all(new_products)
-    session.commit()
+    if session.query(Product).first() is None:
+        session.add_all(new_products)
+        session.commit()
+
     for product in session.query(Product).all():
         print(product)
 
