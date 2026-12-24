@@ -172,6 +172,34 @@ def edit_product(product):
 
     print("\nProduct updated successfully!")
 
+def delete_product(product):
+    print("\nDelete a Product")
+
+    # Display product details
+    print("\nProduct to delete:")
+    print(product)
+
+    # Confirm deletion
+    while True:
+        confirmation = input(
+            "\nAre you sure you want to delete this product? (y/n): "
+        ).strip().lower()
+
+        if confirmation == "y":
+            # Delete product from database
+            session.delete(product)
+            session.commit()
+
+            print("\nProduct deleted successfully!")
+            break
+
+        elif confirmation == "n":
+            print("\nDeletion cancelled.")
+            break
+
+        else:
+            print("Please enter 'y' or 'n'.")
+
 
 def add_product():
     print("\nAdd a New Product")
