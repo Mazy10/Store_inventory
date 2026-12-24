@@ -46,34 +46,48 @@ class Product(Base):
     Brand ID = {self.brand_id}
     """
 
-if __name__ == "__main__":
-    Base.metadata.create_all(engine)
 
-    brands = {
-        brand.brand_name: brand.brand_id
-        for brand in session.query(Brand)
-    }
 
-    new_products = []
+Base.metadata.create_all(engine)
 
-    with open("inventory.csv", newline="") as csvfile:
-        reader = csv.DictReader(csvfile, delimiter=",")
+new_brands = []
 
-        for row in reader:
-            product = Product(
-                product_name=row["product_name"].strip(),
-                product_quantity=int(row["product_quantity"]),
-                product_price=int(Decimal(row["product_price"].replace("$", "")) * 100),
-                date_updated=date.strptime(row["date_updated"], "%m/%d/%Y"),
-                brand_id=brands[row["brand_name"].strip()]
-            )
+with open("brands.csv", newline="") as csvfile:
+    reader = csv.DictReader(csvfile)
 
-            new_products.append(product)
+    for row in reader:
+        brand = Brand(
+            brand_name=row["brand_name"].strip()
+        )
 
-    if session.query(Product).first() is None:
-        session.add_all(new_products)
-        session.commit()
+        new_brands.append(brand)
 
-    for product in session.query(Product).all():
-        print(product)
+if session.query(Brand).first() is None:
+    session.add_all(new_brands)
+    session.commit()
+
+brands = {
+    brand.brand_name: brand.brand_id
+    for brand in session.query(Brand)
+}
+
+new_products = []
+
+with open("inventory.csv", newline="") as csvfile:
+    reader = csv.DictReader(csvfile, delimiter=",")
+
+    for row in reader:
+        product = Product(
+            product_name=row["product_name"].strip(),
+            product_quantity=int(row["product_quantity"]),
+            product_price=int(Decimal(row["product_price"].replace("$", "")) * 100),
+            date_updated=date.strptime(row["date_updated"], "%m/%d/%Y"),
+            brand_id=brands[row["brand_name"].strip()]
+        )
+
+        new_products.append(product)
+
+if session.query(Product).first() is None:
+    session.add_all(new_products)
+    session.commit()
 
